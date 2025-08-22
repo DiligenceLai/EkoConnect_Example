@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时间戳与日期转换工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- 配置Tailwind自定义主题 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            dark: '#1E293B',
+            light: '#F8FAFC'
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+</head>
+<body class="font-inter bg-gray-50 min-h-screen flex flex-col">
+  <!-- 顶部导航 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa fa-clock-o text-primary text-2xl"></i>
+        <h1 class="text-xl md:text-2xl font-bold text-dark">时间转换工具</h1>
+      </div>
+      <div class="hidden md:flex items-center space-x-6">
+        <a href="#" class="text-gray-600 hover:text-primary transition-custom">
+          <i class="fa fa-question-circle mr-1"></i>使用帮助
+        </a>
+        <a href="#" class="text-gray-600 hover:text-primary transition-custom">
+          <i class="fa fa-info-circle mr-1"></i>关于
+        </a>
+      </div>
+      <button class="md:hidden text-gray-600" id="themeToggle">
+        <i class="fa fa-moon-o text-xl"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主要内容 -->
+  <main class="flex-grow container mx-auto px-4 py-8 md:py-16">
+    <!-- 介绍部分 -->
+    <section class="text-center mb-12 max-w-3xl mx-auto">
+      <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-dark mb-4 text-shadow">
+        时间戳与日期转换器
+      </h2>
+      <p class="text-gray-600 text-lg mb-6">
+        轻松在Unix时间戳与人类可读日期之间进行转换，支持多种日期格式
+      </p>
+      <div class="flex justify-center space-x-2">
+        <button id="nowBtn" class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg shadow-md flex items-center transition-custom">
+          <i class="fa fa-refresh mr-2"></i>当前时间
+        </button>
+        <button id="clearBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg shadow-md flex items-center transition-custom">
+          <i class="fa fa-trash mr-2"></i>清空
+        </button>
+      </div>
+    </section>
+
+    <!-- 转换工具卡片 -->
+    <section class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- 转换方向选择器 -->
+        <div class="flex border-b">
+          <button id="tsToDateBtn" class="flex-1 py-4 px-6 font-medium text-primary border-b-2 border-primary transition-custom">
+            时间戳 → 日期
+          </button>
+          <button id="dateToTsBtn" class="flex-1 py-4 px-6 font-medium text-gray-500 hover:text-gray-700 transition-custom">
+            日期 → 时间戳
+          </button>
+        </div>
+
+        <!-- 转换区域 -->
+        <div class="p-6 md:p-8">
+          <!-- 时间戳转日期表单 -->
+          <div id="tsToDateForm">
+            <div class="mb-6">
+              <label for="timestamp" class="block text-gray-700 font-medium mb-2">Unix时间戳 (秒/毫秒)</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                  <i class="fa fa-hashtag"></i>
+                </span>
+                <input 
+                  type="text" 
+                  id="timestamp" 
+                  placeholder="例如: 1620000000 或 1620000000000" 
+                  class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-custom"
+                >
+              </div>
+              <p class="text-gray-500 text-sm mt-2">支持10位(秒)或13位(毫秒)时间戳</p>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 font-medium mb-2">日期格式</label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-center">
+                  <input type="radio" id="format1" name="dateFormat" value="full" checked class="w-4 h-4 text-primary">
+                  <label for="format1" class="ml-2 text-gray-700">完整格式 (年-月-日 时:分:秒)</label>
+                </div>
+                <div class="flex items-center">
+                  <input type="radio" id="format2" name="dateFormat" value="dateOnly" class="w-4 h-4 text-primary">
+                  <label for="format2" class="ml-2 text-gray-700">仅日期 (年-月-日)</label>
+                </div>
+                <div class="flex items-center">
+                  <input type="radio" id="format3" name="dateFormat" value="timeOnly" class="w-4 h-4 text-primary">
+                  <label for="format3" class="ml-2 text-gray-700">仅时间 (时:分:秒)</label>
+                </div>
+                <div class="flex items-center">
+                  <input type="radio" id="format4" name="dateFormat" value="iso" class="w-4 h-4 text-primary">
+                  <label for="format4" class="ml-2 text-gray-700">ISO 8601 格式</label>
+                </div>
+              </div>
+            </div>
+
+            <button id="convertToDateBtn" class="w-full bg-primary hover:bg-primary/90 text-white py-3 px-6 rounded-lg font-medium shadow-md flex items-center justify-center transition-custom">
+              <i class="fa fa-arrow-right mr-2"></i>转换为日期
+            </button>
+          </div>
+
+          <!-- 日期转时间戳表单 (默认隐藏) -->
+          <div id="dateToTsForm" class="hidden">
+            <div class="mb-6">
+              <label for="date" class="block text-gray-700 font-medium mb-2">日期</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                  <i class="fa fa-calendar"></i>
+                </span>
+                <input 
+                  type="date" 
+                  id="date" 
+                  class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-custom"
+                >
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <label for="time" class="block text-gray-700 font-medium mb-2">时间</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                  <i class="fa fa-clock-o"></i>
+                </span>
+                <input 
+                  type="time" 
+                  id="time" 
+                  step="1"
+                  class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-custom"
+                >
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <label for="timezone" class="block text-gray-700 font-medium mb-2">时区</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                  <i class="fa fa-globe"></i>
+                </span>
+                <select 
+                  id="timezone" 
+                  class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none appearance-none transition-custom bg-white"
+                >
+                  <option value="utc">UTC</option>
+                  <option value="local">本地时间</option>
+                  <option value="+08:00">UTC+8 (北京时间)</option>
+                  <option value="-05:00">UTC-5 (纽约)</option>
+                  <option value="+00:00">UTC±0 (伦敦)</option>
+                  <option value="+09:00">UTC+9 (东京)</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 pointer-events-none">
+                  <i class="fa fa-chevron-down"></i>
+                </span>
+              </div>
+            </div>
+
+            <button id="convertToTsBtn" class="w-full bg-secondary hover:bg-secondary/90 text-white py-3 px-6 rounded-lg font-medium shadow-md flex items-center justify-center transition-custom">
+              <i class="fa fa-arrow-right mr-2"></i>转换为时间戳
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结果显示区域 -->
+      <div id="resultContainer" class="mt-8 bg-white rounded-2xl shadow-lg p-6 md:p-8 hidden">
+        <div class="flex items-start justify-between mb-4">
+          <h3 class="text-xl font-bold text-dark">转换结果</h3>
+          <button id="copyBtn" class="text-primary hover:text-primary/80 flex items-center transition-custom">
+            <i class="fa fa-copy mr-1"></i> 复制结果
+          </button>
+        </div>
+        <div id="resultContent" class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-lg md:text-xl font-mono overflow-x-auto"></div>
+        <div id="copyNotification" class="mt-3 text-green-600 font-medium hidden">
+          <i class="fa fa-check-circle mr-1"></i> 已复制到剪贴板!
+        </div>
+      </div>
+
+      <!-- 信息卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+          <div class="text-primary text-3xl mb-4">
+            <i class="fa fa-info-circle"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-3 text-dark">什么是Unix时间戳?</h3>
+          <p class="text-gray-600">
+            Unix时间戳是从1970年1月1日00:00:00 UTC开始经过的秒数或毫秒数。它广泛应用于计算机系统、文件格式和数据库中。
+          </p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+          <div class="text-secondary text-3xl mb-4">
+            <i class="fa fa-lightbulb-o"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-3 text-dark">使用提示</h3>
+          <p class="text-gray-600">
+            10位数字表示秒级时间戳，13位数字表示毫秒级时间戳。工具会自动识别并进行转换，您也可以使用"当前时间"按钮快速获取当前时间的转换结果。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-8 mt-16">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-4 md:mb-0">
+          <div class="flex items-center space-x-2">
+            <i class="fa fa-clock-o text-primary"></i>
+            <span class="font-bold">时间转换工具</span>
+          </div>
+          <p class="text-gray-400 text-sm mt-2">简单、高效的时间戳转换解决方案</p>
+        </div>
+        <div class="flex space-x-6">
+          <a href="#" class="text-gray-400 hover:text-white transition-custom">
+            <i class="fa fa-github text-xl"></i>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-white transition-custom">
+            <i class="fa fa-twitter text-xl"></i>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-white transition-custom">
+            <i class="fa fa-envelope text-xl"></i>
+          </a>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400 text-sm">
+        &copy; 2023 时间转换工具 | 设计与开发
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
